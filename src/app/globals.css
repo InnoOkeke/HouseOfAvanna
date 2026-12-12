@@ -1,0 +1,37 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-serif: var(--font-bodoni), "Bodoni MT", Georgia, serif;
+  --font-sans: var(--font-jakarta), "Segoe UI", system-ui, sans-serif;
+}
+
+:root {
+  --bg-alabaster: #f5f2ec;
+  --bg-obsidian: #111111;
+  --bg-card-light: #ffffff;
+  --bg-card-dark: #1c1b1a;
+  --gold-light: #a67c2e;
+  --gold-dark: #c59b48;
+  --rose-light: #b8665a;
+  --rose-dark: #c87d6b;
+  --stone-light: #7a756e;
+  --stone-dark: #9e9890;
+  --rule-light: #e0dad0;
+  --rule-dark: #2b2927;
+}
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #f5f2ec;
+  color: #111111;
+  font-family: var(--font-jakarta), "Segoe UI", system-ui, sans-serif;
+}

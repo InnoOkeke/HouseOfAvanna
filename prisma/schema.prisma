@@ -1,0 +1,238 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Department {
+  HAIR
+  ACCESSORIES
+}
+
+enum ProductCategory {
+  WIGS
+  BUNDLES
+  CLOSURES_FRONTALS
+  SILK_BONNETS
+  LACE_ADHESIVES
+  STYLING_TOOLS
+  HAIR_CARE
+}
+
+enum ServiceCategory {
+  SALON
+  REVAMPS
+  MAKEUP
+}
+
+enum DeliveryMethod {
+  SALON_PICKUP
+  LOCAL_COURIER
+  EXPRESS_NATIONWIDE
+  INTERNATIONAL
+}
+
+enum Currency {
+  NGN
+  USD
+  GBP
+}
+
+enum PaymentChannel {
+  PAYSTACK
+  WHATSAPP
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum FulfillmentStatus {
+  NEW
+  PROCESSING
+  READY_FOR_PICKUP
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+model Product {
+  id               String           @id @default(cuid())
+  slug             String           @unique
+  name             String
+  department       Department
+  category         ProductCategory
+  shortDescription String
+  description      String
+  careRitual       String
+  texture          String?
+  laceType         String?
+  badge            String?
+  basePriceNgn     Int
+  images           String[]
+  featured         Boolean          @default(false)
+  active           Boolean          @default(true)
+  variants         ProductVariant[]
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+}
+
+model ProductVariant {
+  id            String  @id @default(cuid())
+  productId     String
+  product       Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  sku           String  @unique
+  label         String
+  lengthInches  Int?
+  density       String?
+  laceSize      String?
+  color         String?
+  priceDeltaNgn Int     @default(0)
+  stockCount    Int     @default(10)
+  active        Boolean @default(true)
+}
+
+model Service {
+  id                 String          @id @default(cuid())
+  slug               String          @unique
+  name               String
+  category           ServiceCategory
+  description        String
+  durationMins       Int
+  priceNgn           Int
+  depositNgn         Int
+  requiresWigDropoff Boolean         @default(false)
+  featured           Boolean         @default(false)
+  active             Boolean         @default(true)
+  sortOrder          Int             @default(0)
+  bookings           Booking[]
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+}
+
+model Order {
+  id                String            @id @default(cuid())
+  orderNumber       String            @unique
+  customerName      String
+  email             String
+  phone             String
+  shippingAddress   String
+  city              String
+  state             String
+  country           String
+  deliveryMethod    DeliveryMethod
+  currency          Currency          @default(NGN)
+  exchangeRate      Float             @default(1)
+  subtotalNgn       Int
+  shippingNgn       Int
+  discountNgn       Int               @default(0)
+  totalNgn          Int
+  promoCode         String?
+  paymentChannel    PaymentChannel
+  paymentStatus     PaymentStatus     @default(PENDING)
+  fulfillmentStatus FulfillmentStatus @default(NEW)
+  paystackRef       String?
+  notes             String?
+  items             OrderItem[]
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+}
+
+model OrderItem {
+  id           String @id @default(cuid())
+  orderId      String
+  order        Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId    String
+  variantId    String
+  productName  String
+  variantLabel String
+  unitPriceNgn Int
+  quantity     Int
+  imageUrl     String
+}
+
+model Booking {
+  id             String         @id @default(cuid())
+  bookingCode    String         @unique
+  serviceId      String
+  service        Service        @relation(fields: [serviceId], references: [id])
+  customerName   String
+  email          String
+  phone          String
+  preferredDate  String
+  timeSlot       String
+  wigDropoffDate String?
+  notes          String?
+  currency       Currency       @default(NGN)
+  totalNgn       Int
+  depositNgn     Int
+  depositPaid    Boolean        @default(false)
+  paymentChannel PaymentChannel
+  paystackRef    String?
+  status         BookingStatus  @default(PENDING)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+}
+
+model PromoCode {
+  id              String   @id @default(cuid())
+  code            String   @unique
+  discountPercent Int
+  minOrderNgn     Int      @default(0)
+  active          Boolean  @default(true)
+  usageCount      Int      @default(0)
+  createdAt       DateTime @default(now())
+}
+
+model NewsletterSubscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  topic     String
+  message   String
+  createdAt DateTime @default(now())
+}
+
+model StoreSettings {
+  id                       String   @id @default("default")
+  usdRateNgn               Int      @default(1600)
+  gbpRateNgn               Int      @default(2050)
+  whatsappNumber           String   @default("2348091234567")
+  freeShippingThresholdNgn Int      @default(250000)
+  localCourierFeeNgn       Int      @default(7500)
+  nationwideFeeNgn         Int      @default(15000)
+  internationalFeeNgn      Int      @default(65000)
+  studioAddress            String   @default("14 Admiralty Way, Lekki Phase 1, Lagos")
+  studioHours              String   @default("Tue – Sat: 9:00 AM – 7:00 PM · Sun: 12:00 PM – 6:00 PM")
+  instagramHandle          String   @default("@houseofavanna")
+  updatedAt                DateTime @updatedAt
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  createdAt    DateTime @default(now())
+}

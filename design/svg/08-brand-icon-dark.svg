@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<rect width="512" height="512" fill="#111111"/><g transform="translate(12.80,13.55) scale(0.95000)"><defs><clipPath id="c0u7"><circle cx="256" cy="199" r="108"/></clipPath><clipPath id="c1u7"><circle cx="190" cy="313" r="108"/></clipPath><clipPath id="c2u7"><circle cx="322" cy="313" r="108"/></clipPath></defs><circle cx="256" cy="199" r="108" fill="#C59B48"/><circle cx="190" cy="313" r="108" fill="#C87D6B"/><circle cx="322" cy="313" r="108" fill="#F5F2EC"/><g clip-path="url(#c0u7)"><circle cx="190" cy="313" r="108" fill="#B5694E"/></g><g clip-path="url(#c0u7)"><circle cx="322" cy="313" r="108" fill="#E2C98F"/></g><g clip-path="url(#c1u7)"><circle cx="322" cy="313" r="108" fill="#EBBFB0"/></g><g clip-path="url(#c0u7)"><g clip-path="url(#c1u7)"><circle cx="322" cy="313" r="108" fill="#111111"/></g></g></g>
+</svg>
