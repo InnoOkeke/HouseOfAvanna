@@ -5,10 +5,15 @@ import { ServicesMenuClient } from "@/components/services/ServicesMenuClient";
 export const dynamic = "force-dynamic";
 
 export default async function ServicesPage() {
-  const services = await prisma.service.findMany({
-    where: { active: true },
-    orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
-  });
+  let services: Awaited<ReturnType<typeof prisma.service.findMany>> = [];
+  try {
+    services = await prisma.service.findMany({
+      where: { active: true },
+      orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+    });
+  } catch (error) {
+    console.error("ServicesPage Prisma error:", error);
+  }
 
   return (
     <Suspense

@@ -5,10 +5,15 @@ import { BookClient } from "@/components/services/BookClient";
 export const dynamic = "force-dynamic";
 
 export default async function BookPage() {
-  const services = await prisma.service.findMany({
-    where: { active: true },
-    orderBy: [{ sortOrder: "asc" }],
-  });
+  let services: Awaited<ReturnType<typeof prisma.service.findMany>> = [];
+  try {
+    services = await prisma.service.findMany({
+      where: { active: true },
+      orderBy: [{ sortOrder: "asc" }],
+    });
+  } catch (error) {
+    console.error("BookPage Prisma error:", error);
+  }
 
   return (
     <Suspense

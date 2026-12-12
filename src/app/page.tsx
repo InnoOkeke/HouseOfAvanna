@@ -55,16 +55,23 @@ const REVIEWS = [
 ];
 
 export default async function HomePage() {
-  const products = await prisma.product.findMany({
-    where: { active: true },
-    orderBy: [{ featured: "desc" }, { createdAt: "asc" }],
-    include: {
-      variants: {
-        where: { active: true },
-        orderBy: { priceDeltaNgn: "asc" },
+  let products: Awaited<ReturnType<typeof prisma.product.findMany<{
+    include: { variants: true };
+  }>>> = [];
+  try {
+    products = await prisma.product.findMany({
+      where: { active: true },
+      orderBy: [{ featured: "desc" }, { createdAt: "asc" }],
+      include: {
+        variants: {
+          where: { active: true },
+          orderBy: { priceDeltaNgn: "asc" },
+        },
       },
-    },
-  });
+    });
+  } catch (error) {
+    console.error("HomePage Prisma error:", error);
+  }
 
   const serializedProducts = products.map((p) => ({
     ...p,

@@ -5,16 +5,23 @@ import { ShopCatalogClient } from "@/components/shop/ShopCatalogClient";
 export const dynamic = "force-dynamic";
 
 export default async function ShopPage() {
-  const products = await prisma.product.findMany({
-    where: { active: true },
-    orderBy: [{ featured: "desc" }, { createdAt: "asc" }],
-    include: {
-      variants: {
-        where: { active: true },
-        orderBy: { priceDeltaNgn: "asc" },
+  let products: Awaited<ReturnType<typeof prisma.product.findMany<{
+    include: { variants: true };
+  }>>> = [];
+  try {
+    products = await prisma.product.findMany({
+      where: { active: true },
+      orderBy: [{ featured: "desc" }, { createdAt: "asc" }],
+      include: {
+        variants: {
+          where: { active: true },
+          orderBy: { priceDeltaNgn: "asc" },
+        },
       },
-    },
-  });
+    });
+  } catch (error) {
+    console.error("ShopPage Prisma error:", error);
+  }
 
   const serialized = products.map((p) => ({
     ...p,
